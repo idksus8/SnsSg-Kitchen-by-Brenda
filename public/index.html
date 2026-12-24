@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <script>
-/* The shop with checkout and accounts is at /order. Stripe and password emails return to "/", so pass those visits on. */
-if(/[?&](paid|checkout)=1/.test(location.search)||/(^#|&)(access_token|error|error_code|type)=/.test(location.hash))location.replace('/order'+location.search+location.hash);
+/* Password reset emails return to "/": the account page at /order handles them. Payments (?paid=1) are handled here. */
+if(/(^#|&)(access_token|error|error_code|type)=/.test(location.hash))location.replace('/order'+location.search+location.hash);
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SnsSg Kitchen by Brenda | The menu in 3D</title>
@@ -64,7 +64,8 @@ window.intro=(()=>{const e=document.getElementById('intro'),t0=performance.now()
   let last;[top,m,r].forEach((q,i)=>{last=q.animate({clipPath:[hole(x,y,0),hole(x,y,R)]},{duration:880,delay:i*110,easing:'cubic-bezier(.6,0,.25,1)',fill:'both'})});
   const c=top.querySelector('.c');c.animate({transform:['none','scale(1.25)'],opacity:[1,0]},{duration:420,fill:'both'});
   last.finished.then(()=>e.remove());setTimeout(()=>e.remove(),1800)};
- if(matchMedia('(prefers-reduced-motion:reduce)').matches||!e.animate){done=true;e.remove()}
+ let back=false;try{back=!!sessionStorage.getItem('snssg-paying')}catch(_){}
+ if(back||/[?&](paid|checkout)=1/.test(location.search)||matchMedia('(prefers-reduced-motion:reduce)').matches||!e.animate){done=true;e.remove()}
  else{e.addEventListener('click',open);setTimeout(open,9000)}
  return{progress(p){const b=e.querySelector('.w8 i');if(b)b.style.transform=`scaleX(${Math.max(.06,p)})`},ready(){if(!ready){ready=true;this.progress(1);setTimeout(open,Math.max(250,(L+1.35)*1000-(performance.now()-t0)))}},open,get done(){return done}}})();
 </script>
@@ -178,6 +179,42 @@ header nav a:hover,header nav a[aria-current]{background:var(--ink);color:var(--
 </div>
 
 <style>
+#co-page{position:fixed;inset:0;z-index:10;overflow:auto;overscroll-behavior:contain;background:#f2b21b;color:#10265f}
+#co-page[hidden],#co-page [hidden]{display:none!important}
+.mt{display:none}
+.co{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,44px);align-items:start;max-width:1180px;margin:0 auto;padding:8px max(4vw,16px) 60px}
+.co h1{font-size:clamp(38px,5vw,68px);grid-column:1/-1;outline:0}
+.card2{background:#fff;border-radius:28px;padding:clamp(18px,2.4vw,34px)}
+.card2 h2{font-size:clamp(22px,2.2vw,30px);margin:30px 0 12px}.card2 h2:first-child{margin-top:0}
+.fld{display:block;font-weight:800;font-size:16px;margin-bottom:14px}
+.fld input,.fld textarea,.fld select{display:block;width:100%;margin-top:5px;min-height:50px;font:600 17px Figtree,system-ui,sans-serif;color:#10265f;background:#fff8e6;border:2px solid #10265f;border-radius:14px;padding:10px 14px}
+.fld textarea{min-height:84px;resize:vertical}.fld ::placeholder{color:#5c6a92}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.pickr{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.pickr label{position:relative;font-weight:800}.pickr input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.pickr span{display:block;height:100%;border:2px solid #10265f;border-radius:18px;padding:13px 14px;text-align:center;font-size:18px;line-height:1.25}.pickr small{display:block;font-size:15px;font-weight:600}
+.pickr input:checked+span{background:#10265f;color:#fff}.pickr input:focus-visible+span{outline:3px solid #c3261b;outline-offset:2px}
+.agree{display:flex;gap:12px;font-size:16px;font-weight:600;margin:22px 0 10px;cursor:pointer}.agree input{flex:none;width:26px;height:26px;margin:0;accent-color:#10265f}
+.oops{color:#b01212;font-weight:800;min-height:1.5em;margin:10px 0}
+.card2 .go,.card2 .ghost{width:100%;font-size:18px;min-height:56px}.card2 .ghost{justify-content:center;margin-top:10px}.card2 [disabled]{opacity:.55;cursor:wait}
+.tiny{font-size:15px;margin-top:12px}.lk{min-height:0;padding:0;font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+.sum{background:#10265f;color:#fff;position:sticky;top:14px}.sum h2{color:#f2b21b}
+.sum ul{list-style:none;margin:0;padding:0}.sum li{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:14px;align-items:center;padding:9px 0;font-weight:800}
+.sum li i{width:58px;height:58px;border-radius:50%;border:3px solid #f2b21b;background:#f2b21b center/cover}.sum li small{display:block;font-weight:600;font-size:15px}
+.ln{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-weight:600}.ln.big{font:400 28px/1.1 "Bowlby One",Impact,sans-serif;color:#f2b21b;border-top:3px solid #f2b21b;margin-top:8px;padding-top:16px}
+.zto{display:flex;align-items:center;justify-content:space-between;gap:12px;font:400 clamp(24px,3.4vw,34px)/1.1 "Bowlby One",Impact,sans-serif;background:#fff8e6;border-radius:18px;padding:18px;margin:10px 0 18px}.zto button{font:800 16px Figtree,sans-serif}
+.card2 ol{padding-left:22px;margin:0 0 6px}.card2 ol li{margin-bottom:8px}
+.bits{position:absolute;inset:0;height:100vh;overflow:hidden;pointer-events:none}.bits i{position:absolute;top:-40px;border-radius:50%;animation:fall 2.6s cubic-bezier(.3,.2,.6,1) both}
+@keyframes fall{to{transform:translateY(112vh) rotate(420deg)}}
+@media(max-width:859px){.co{grid-template-columns:minmax(0,1fr)}.sum{position:static}.mt{display:block;border-top:2px solid #10265f;margin-top:20px;padding-top:10px}.mt .big{color:#10265f;border-color:#10265f}}
+@media(max-width:430px){.two{grid-template-columns:1fr}.pickr.d3{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.pickr.d3 span{padding:11px 4px;font-size:16px}}
+</style>
+<div id="co-page" hidden role="region" aria-label="Checkout">
+  <div class="bar"><b>SnsSg Kitchen</b><a href="#pot">Back to your pot</a></div>
+  <div id="co"></div>
+</div>
+
+<style>
 footer{background:#10265f;color:#fff;padding:clamp(48px,7vw,100px) max(4vw,16px) 40px}
 footer h2{font-size:clamp(34px,5vw,72px);color:#f2b21b;max-width:13em}
 footer .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:28px 48px;margin:36px 0 48px;max-width:1240px}
@@ -266,7 +303,7 @@ function drawCart(){
  cart={};lines.forEach(l=>{const n=byId(l.id).n;cart[n]=(cart[n]||0)+l.qty});
  const n=lines.reduce((a,l)=>a+l.qty,0),pr=l=>unit(byId(l.id),l.fish,l.sweet,l.opt)*l.qty,t=lines.reduce((a,l)=>a+pr(l),0);
  $('#potbtn span').textContent=n?(innerWidth<860?`${n}, ${money(t)}`:`${n} in the pot, ${money(t)}`):'Pot is empty';
- $('#cart').innerHTML=n?`<ul>${lines.map((l,i)=>{const d=byId(l.id),x=[l.fish,l.sweet,l.opt,l.note].filter(Boolean).join(', ');return`<li><b>${d.n}${x?`<small>${esc(x)}</small>`:''}</b><button data-q="-1" data-n="${i}" aria-label="One less ${d.n}">−</button><span>${l.qty}</span><button data-q="1" data-n="${i}" aria-label="One more ${d.n}">+</button><i>${money(pr(l))}</i></li>`}).join('')}</ul><div class="tot"><span>Subtotal</span><span>${money(t)}</span></div><div class="row"><a class="go" href="/order?checkout=1">Check out</a><a class="ghost" href="#soups" style="text-decoration:none;font-weight:800">Add more</a></div><p class="n">Next you choose pickup or delivery and a day, Friday to Sunday, and can leave Brenda a note.</p>`
+ $('#cart').innerHTML=n?`<ul>${lines.map((l,i)=>{const d=byId(l.id),x=[l.fish,l.sweet,l.opt,l.note].filter(Boolean).join(', ');return`<li><b>${d.n}${x?`<small>${esc(x)}</small>`:''}</b><button data-q="-1" data-n="${i}" aria-label="One less ${d.n}">−</button><span>${l.qty}</span><button data-q="1" data-n="${i}" aria-label="One more ${d.n}">+</button><i>${money(pr(l))}</i></li>`}).join('')}</ul><div class="tot"><span>Subtotal</span><span>${money(t)}</span></div><div class="row"><a class="go" href="#checkout">Check out</a><a class="ghost" href="#soups" style="text-decoration:none;font-weight:800">Add more</a></div><p class="n">Next you choose pickup or delivery and a day, Friday to Sunday.</p>`
  :`<p style="margin-bottom:18px">Nothing in here yet. Pick a dish and throw it in.</p><a class="go" href="#soups">See the menu</a>`;
 }
 drawCart();
@@ -302,16 +339,139 @@ function readScroll(){
 }
 addEventListener('scroll',readScroll,{passive:true});readScroll();
 
+/* ================= Checkout (uses the same /api endpoints, cart, login and rules as /order) ================= */
+const ZELLE_TO='832-276-0334'; // Brenda's Zelle. Also set in /order/index.html
+const CO=$('#co'),COOK=[5,6,0],DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const PIC={chicken:'chk',goat:'g1',kongoro:'kon',beef:'bso',mtori:'mto',urojo:'uro',kisinia:'kis',salmon:'sal',grillfish:'fis',zege:'zeg',mishikaki:'m1',friedrice:'ric',chickenfeet:'fe1',turkey:'tur',chapati:'cha',vitumbua:'vit',samosa:'sam',zobo:'zob',baobab:'bao'};
+let ACCT=null,SES=null,Q={addr:'',token:'',cents:null},busy=false,F={mode:'Pickup',when:0,name:'',phone:'',street:'',city:'',zip:'',note:'',day:'',time:'',agree:false};
+const store=(k,v,s=sessionStorage)=>{try{v===undefined?s.removeItem(k):s.setItem(k,v)}catch(_){}},read=(k,s=sessionStorage)=>{try{return s.getItem(k)}catch(_){return null}};
+try{SES=JSON.parse(read('snssg-auth',localStorage)||'null');Object.assign(F,JSON.parse(read('snssg-form')||'{}'),{agree:false})}catch(_){}
+const setSes=s=>{SES=s;store('snssg-auth',s?JSON.stringify(s):undefined,localStorage)},toSes=j=>({access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,user:j.user});
+const cfg=window.PREVIEW?Promise.resolve():fetch('/api/config').then(r=>r.json()).then(c=>{if(c&&c.enabled)ACCT={url:c.url,key:c.key};if(location.hash==='#checkout'&&!busy)who()}).catch(()=>{});
+async function sb(path,body,tok){const h={'Content-Type':'application/json',apikey:ACCT.key};tok=tok||(ACCT.key.startsWith('eyJ')?ACCT.key:'');if(tok)h.Authorization='Bearer '+tok;
+ const r=await fetch(ACCT.url+path,{method:'POST',headers:h,body:body?JSON.stringify(body):undefined}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.msg||j.error_description||j.message||'Something went wrong. Please try again.');return j}
+async function token(){if(!SES)return'';await cfg;if(!ACCT)return'';if(SES.exp-Date.now()>60000)return SES.access;try{setSes(toSes(await sb('/auth/v1/token?grant_type=refresh_token',{refresh_token:SES.refresh})));return SES.access}catch(_){setSes(null);return''}}
+async function api(path,body){const h={'Content-Type':'application/json'};const t=/checkout|zelle/.test(path)?await token():'';if(t)h.Authorization='Bearer '+t;
+ const r=await fetch(path,{method:'POST',headers:h,body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(_){}return{ok:r.ok,st:r.status,j}}
+const NET='We could not reach the kitchen. Check your connection and try again.';
+const subC=()=>lines.reduce((a,l)=>a+Math.round(unit(byId(l.id),l.fish,l.sweet,l.opt)*100)*l.qty,0),addrOf=()=>/^\d{5}(-\d{4})?$/.test(F.zip)&&F.street&&F.city?[F.street,F.city,F.zip].join(', '):'';
+const feeC=()=>F.mode==='Delivery'&&Q.cents!=null&&Q.addr===addrOf()?Q.cents:null,totC=()=>subC()+(feeC()||0),usd=c=>money(c/100);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),day0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())},fromIso=t=>{const a=t.split('-');return new Date(+a[0],a[1]-1,+a[2])};
+const df=(d,o)=>new Intl.DateTimeFormat('en-US',o).format(d),longD=d=>df(d,{weekday:'long',month:'short',day:'numeric',year:'numeric'}),clock=t=>{let[h,m]=t.split(':');h=+h;return(h%12||12)+':'+m+(h>=12?' PM':' AM')};
+const cookDays=n=>{const a=[],d=day0();while(a.length<n){if(COOK.includes(d.getDay()))a.push(new Date(d));d.setDate(d.getDate()+1)}return a};
+const away=d=>{const n=Math.round((d-day0())/864e5);return n===0?'Today':n===1?'Tomorrow':'In '+n+' days'};
+const oops=(m,id)=>{const e=$('#cerr');if(e)e.textContent=m||'';if(id&&m)document.getElementById(id)?.focus();return null};
+
+function sumHTML(list){const L=list||lines.map(l=>({k:l.id,n:byId(l.id).n,q:l.qty,o:[l.fish,l.sweet,l.opt].filter(Boolean).join(', '),p:unit(byId(l.id),l.fish,l.sweet,l.opt)}));
+ return'<ul>'+L.map(l=>{const p=PIC[l.k],T=window.FOOD?.[p]?.t;return`<li><i style="${T?`background-image:url(data:image/jpeg;base64,${T})${/vit|sam/.test(p)?';background-size:200%;background-position:0 0':''}`:''}"></i><span>${+l.q||1} × ${esc(l.n)}${l.o?`<small>${esc(l.o)}</small>`:''}</span><b>${money((+l.p||0)*(+l.q||1))}</b></li>`}).join('')+'</ul>'}
+function totals(){const E=document.querySelectorAll('#co .tot');if(!E.length)return;const f=feeC(),H=`<div class="ln"><span>Subtotal</span><span>${usd(subC())}</span></div>${F.mode==='Delivery'?`<div class="ln"><span>Delivery</span><span>${f==null?'Enter your address':usd(f)}</span></div>`:'<div class="ln"><span>Pickup</span><span>Free</span></div>'}<div class="ln big"><span>Total</span><span>${usd(totC())}</span></div>`;E.forEach(e=>e.innerHTML=H);
+ const g=$('#cgo');if(g&&!busy)g.textContent='Pay '+usd(totC())+' with card or Apple Pay'}
+function who(){const e=$('#who');if(!e)return;e.innerHTML=SES?`Ordering as <b>${esc(SES.user?.email||'')}</b>. <button class="lk" data-co="out">Log out</button>`:ACCT?'Checking out as a guest. <button class="lk" data-co="login">Log in</button> to save this order to your account.':''}
+
+function coRender(view){load();
+ if(view==='thanks')return thanks();
+ if(!lines.length){CO.innerHTML='<div class="co"><h1 tabindex="-1">Your pot is empty</h1><div class="card2"><p style="margin-bottom:18px">Throw some food in first, then come back to check out.</p><a class="go" href="#soups">See the menu</a></div></div>';return}
+ if(SES){const m=SES.user?.user_metadata||{};F.name=F.name||m.name||'';F.phone=F.phone||m.phone||''}
+ const days=cookDays(3),later=cookDays(39),cancelled=read('snssg-paying');store('snssg-paying');
+ const inp=(id,l,t,ac,x='')=>`<label class="fld">${l}<input id="c-${id}" data-f="${id}" type="${t}" autocomplete="${ac}" value="${esc(F[id])}" ${x}></label>`;
+ CO.innerHTML=`<div class="co form"><h1 tabindex="-1">Check out</h1>
+ <div class="card2">
+  ${cancelled?'<p class="oops" style="margin-top:0">Your payment was not finished, so nothing was charged. Your order is still here.</p>':''}
+  <p class="tiny" id="who" style="margin:0 0 16px"></p>
+  <h2 style="margin-top:0">Who is it for?</h2><div class="two">${inp('name','Name','text','name')}${inp('phone','Phone','tel','tel','placeholder="713-555-0123"')}</div>
+  <h2>Pickup or delivery?</h2><div class="pickr">${['Pickup','Delivery'].map(m=>`<label><input type="radio" name="cmode" data-f="mode" value="${m}"${F.mode===m?' checked':''}><span>${m}</span></label>`).join('')}</div>
+  <div id="adr" style="margin-top:16px"${F.mode==='Delivery'?'':' hidden'}>${inp('street','Street address','text','address-line1','placeholder="Add your apt or unit if you have one"')}<div class="two">${inp('city','City','text','address-level2')}${inp('zip','ZIP code','text','postal-code','inputmode="numeric" maxlength="10"')}</div></div>
+  <h2>When do you want it?</h2><div class="pickr d3">${days.map((d,i)=>`<label><input type="radio" name="cwhen" data-f="when" value="${i}"${+F.when===i?' checked':''}><span>${df(d,{weekday:'long'})}<small>${df(d,{month:'short',day:'numeric'})}</small><small>${away(d)}</small></span></label>`).join('')}</div>
+  <div class="pickr" style="margin-top:10px"><label><input type="radio" name="cwhen" data-f="when" value="9"${+F.when===9?' checked':''}><span>Another day or a set time</span></label></div>
+  <div id="lat" class="two" style="margin-top:16px"${+F.when===9?'':' hidden'}><label class="fld">Day<select id="c-day" data-f="day">${later.map(d=>`<option value="${iso(d)}"${F.day===iso(d)?' selected':''}>${df(d,{weekday:'long',month:'short',day:'numeric'})}</option>`).join('')}</select></label><label class="fld">Time<input id="c-time" data-f="time" type="time" step="900" value="${esc(F.time)}"></label></div>
+  <h2>Anything Brenda should know?</h2><label class="fld">Notes and allergies (optional)<textarea id="c-note" data-f="note" maxlength="300">${esc(F.note)}</textarea></label>
+  <p class="tiny" style="margin-top:0">Food allergy? Tell us here before you pay. We cannot guarantee any dish is free of allergens.</p>
+  <div class="tot mt"></div>
+  <label class="agree"><input type="checkbox" id="c-agree" data-f="agree"${F.agree?' checked':''}><span>I agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms of Sale</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>, and I have read the <a href="/terms.html#allergens" target="_blank" rel="noopener">allergen notice</a>.</span></label>
+  <p class="oops" id="cerr" role="alert"></p>
+  <button class="go" id="cgo" data-co="card"></button><button class="ghost" id="zgo" data-co="zelle">Pay with Zelle</button>
+  <p class="tiny">Cards and Apple Pay go through Stripe’s secure page, then you come right back here. Brenda gets your order as soon as you pay.</p>
+ </div>
+ <div class="card2 sum"><h2>Your order</h2><div id="sumli">${sumHTML()}</div><div id="tot" class="tot"></div><p class="tiny"><a href="#pot">Change your order</a></p></div></div>`;
+ who();totals();late()}
+// the dish photos arrive with the 3D food
+function late(list){if(window.FOOD)return;const t=setInterval(()=>{if(window.FOOD){clearInterval(t);const e=$('#sumli');if(e)e.innerHTML=sumHTML(list)}},300)}
+
+CO.addEventListener('input',e=>{const k=e.target.dataset.f;if(!k)return;F[k]=k==='agree'?e.target.checked:e.target.value;const{agree,...keep}=F;store('snssg-form',JSON.stringify(keep));
+ if(k==='mode'){$('#adr').hidden=F.mode!=='Delivery';totals()}if(k==='when'){$('#lat').hidden=+F.when!==9;if(+F.when===9&&!F.day)F.day=$('#c-day').value}if(/street|city|zip/.test(k))totals()});
+CO.addEventListener('change',e=>{if(/street|city|zip/.test(e.target.dataset.f||'')&&addrOf()&&feeC()==null)price().then(m=>{if(typeof m==='string')oops(m);else oops('')})});
+// asks the server for the delivery price; returns an error text if it cannot deliver there
+async function price(){const a=addrOf();if(window.PREVIEW)return PV;try{const x=await api('/api/quote',{addr:a});if(!x.ok)return x.j.error||"We can't deliver to that address.";if(a===addrOf()){Q={addr:a,token:x.j.quote||'',cents:x.j.feeCents};totals()}return true}catch(_){return NET}}
+const PV='This is a preview, so it cannot take payments. Checkout works on snssg-kitchen.com.';
+
+function details(){for(const k of['name','phone','street','city','zip','note'])F[k]=($('#c-'+k)?.value||'').trim();F.agree=$('#c-agree').checked;
+ if(!F.name)return oops('Enter your name.','c-name');if(F.phone.replace(/\D/g,'').length<7)return oops('Enter a phone number Brenda can reach.','c-phone');
+ if(F.mode==='Delivery'){if(!F.street)return oops('Enter your street address.','c-street');if(!F.city)return oops('Enter your city.','c-city');if(!addrOf())return oops('Enter a 5-digit ZIP code.','c-zip')}
+ let when,whenDate;if(+F.when===9){F.day=$('#c-day').value;F.time=$('#c-time').value;if(!F.time)return oops('Pick a time.','c-time');const d=fromIso(F.day),[h,m]=F.time.split(':'),at=new Date(d);at.setHours(+h,+m);if(at<new Date())return oops('That time has already passed. Pick a later time.','c-time');when=longD(d)+' at '+clock(F.time);whenDate=F.day}
+ else{const d=cookDays(3)[+F.when]||cookDays(1)[0];when=longD(d);whenDate=iso(d)}
+ if(!F.agree)return oops('Please tick the box to agree to the Terms of Sale and Privacy Policy.','c-agree');
+ return{name:F.name,phone:F.phone,mode:F.mode,addr:F.mode==='Delivery'?addrOf():'',when,whenDate,note:F.note}}
+const items=()=>lines.map(l=>({id:l.id,qty:l.qty,fish:l.fish||'',sweet:l.sweet||'',opt:l.opt||'',note:l.note||''}));
+const wait=(b,t)=>{busy=!!t;for(const q of['#cgo','#zgo','#zsent'])if($(q))$(q).disabled=!!t;if(b&&t)b.textContent=t};
+
+async function pay(kind){if(busy)return;load();if(!lines.length)return coRender();const d=details();if(!d)return;oops('');if(window.PREVIEW)return oops(PV);
+ const b=kind==='card'?$('#cgo'):$('#zgo'),free=()=>{wait();$('#zgo').textContent='Pay with Zelle';totals()};
+ wait(b,kind==='card'?'Opening secure payment...':'Checking...');
+ try{
+  if(d.mode==='Delivery'&&feeC()==null){const m=await price();if(m!==true){free();return oops(m,'c-street')}free();return oops('Delivery is '+usd(feeC())+', so your total is '+usd(totC())+'. Press pay again to continue.')}
+  if(kind==='zelle'){const x=await api('/api/checkphone',{phone:d.phone});if(!x.ok){free();return oops(x.j.error||'Please enter a real phone number Brenda can reach.','c-phone')}
+   if(d.mode==='Delivery'){const m=await price();if(m!==true){free();return oops(m,'c-street')}}wait();return zelle(d)}
+  const had=!!SES,t=await token();if(had&&!t){free();who();return oops('Your login expired. Log in again, or press pay to continue as a guest.')}
+  const x=await api('/api/checkout',{items:items(),customer:d,agreed:true,quote:d.mode==='Delivery'?Q.token:'',expected:totC()});
+  if(x.ok&&x.j.url){store('snssg-last',JSON.stringify({mode:d.mode,addr:d.addr,when:d.when,total:totC()/100,fee:(feeC()||0)/100,items:lines.map(l=>({k:l.id,n:byId(l.id).n,q:l.qty,o:[l.fish,l.sweet,l.opt].filter(Boolean).join(', '),note:l.note||'',p:unit(byId(l.id),l.fish,l.sweet,l.opt)}))}),localStorage);store('snssg-paying','1');location.href=x.j.url;return}
+  if(x.st===409&&x.j.feeCents!=null)Q={addr:d.addr,token:x.j.quote||'',cents:x.j.feeCents};if(x.st===401){setSes(null);who()}
+  free();oops(x.j.error||'We could not start the payment. Please try again.')
+ }catch(_){free();oops(NET)}}
+
+function zelle(d){const amt=totC(),z=Q.token;CO.innerHTML=`<div class="co form"><h1 tabindex="-1">Pay with Zelle</h1><div class="card2"><h2>Send exactly ${usd(amt)}</h2><p>To Brenda on Zelle:</p><div class="zto"><span>${ZELLE_TO}</span><button class="lk" data-co="copy">Copy</button></div>
+ <ol><li>Open your bank app and choose Zelle.</li><li>Send ${usd(amt)} to the number above, with your name in the memo.</li><li>Come back here and press “I sent the payment” so Brenda gets your order.</li></ol><p class="oops" id="cerr" role="alert"></p>
+ <button class="go" id="zsent">I sent the payment</button><button class="ghost" data-co="form">Back</button><p class="tiny">Brenda starts your order after she sees your Zelle payment. Zelle moves money straight between bank accounts, so it cannot be refunded through this site.</p></div>
+ <div class="card2 sum"><h2>Your order</h2>${sumHTML()}<div id="tot" class="tot"></div><p class="tiny">${esc(d.mode)}${d.addr?' to '+esc(d.addr):''}, ${esc(d.when)}</p></div></div>`;totals();$('#co-page').scrollTop=0;CO.querySelector('h1').focus({preventScroll:true});
+ $('#zsent').onclick=async e=>{if(busy)return;const b=e.currentTarget;wait(b,'Sending your order...');oops('');const again=m=>{wait();b.textContent='I sent the payment';oops(m)};
+  try{const x=await api('/api/zelle',{items:items(),customer:d,agreed:true,quote:d.mode==='Delivery'?z:'',expected:amt});
+   if(x.st===409&&x.j.totalCents!=null){wait();if(x.j.feeCents!=null)Q={addr:d.addr,token:x.j.quote||'',cents:x.j.feeCents};coRender();return oops(x.j.error)}
+   if(x.st===401)setSes(null);if(!x.ok)return again(x.j.error||'We could not send your order to Brenda. Please try again.');
+   store('snssg-last',JSON.stringify({zelle:1,mode:d.mode,addr:d.addr,when:d.when,total:amt/100,fee:(feeC()||0)/100,items:lines.map(l=>({k:l.id,n:byId(l.id).n,q:l.qty,o:[l.fish,l.sweet,l.opt].filter(Boolean).join(', '),p:unit(byId(l.id),l.fish,l.sweet,l.opt)}))}),localStorage);
+   wait();emptied();history.replaceState(null,'','#thanks');coRender('thanks')}catch(_){again(NET)}}}
+function emptied(){lines=[];save();drawCart();F.note='';store('snssg-form',JSON.stringify({...F,agree:undefined}));store('snssg-paying')}
+
+function thanks(){let o=null;try{o=JSON.parse(read('snssg-last',localStorage)||'null')}catch(_){}
+ const ok=o&&Array.isArray(o.items)&&o.items.length,cl=['#c3261b','#19b3ac','#10265f','#fff','#8e0f4a','#ffbfa3'];
+ CO.innerHTML=`${still?'':'<div class="bits" aria-hidden="true">'+Array.from({length:44},(_,i)=>{const z=12+i*7%22;return`<i style="left:${i*37%100}%;width:${z}px;height:${z}px;background:${cl[i%6]};animation-delay:${(i*13%90)/60}s"></i>`}).join('')+'</div>'}
+ <div class="co"><h1 tabindex="-1">Thank you!</h1><div class="card2"><h2>${o?.zelle?'Brenda has your order':'Your payment went through'}</h2><p>${o?.zelle?`She will contact you once she sees your Zelle payment of ${money(+o.total||0)}.`:'Brenda has been notified and will contact you about your order.'}</p>${ok?`<p style="margin-top:14px"><b>${esc(o.mode||'Pickup')}${o.mode==='Delivery'&&o.addr?' to '+esc(o.addr):''}</b><br>${esc(o.when||'')}</p>`:''}<a class="go" href="#top" style="margin-top:24px">Back to the food</a></div>
+ ${ok?`<div class="card2 sum"><h2>What you ordered</h2><div id="sumli">${sumHTML(o.items)}</div>${+o.fee?`<div class="ln"><span>Delivery</span><span>${money(+o.fee)}</span></div>`:''}<div class="ln big"><span>${o.zelle?'Total':'Total paid'}</span><span>${money(+o.total||0)}</span></div></div>`:''}</div>`;
+ if(ok)late(o.items);
+ if(!$('#co-page').hidden){$('#co-page').scrollTop=0;CO.querySelector('h1').focus({preventScroll:true})}}
+
+function login(){CO.innerHTML=`<div class="co"><h1 tabindex="-1">Log in</h1><form class="card2" id="lform"><label class="fld">Email<input id="l-email" type="email" autocomplete="email" required></label><label class="fld">Password<input id="l-pass" type="password" autocomplete="current-password" required></label><p class="oops" id="cerr" role="alert"></p><button class="go">Log in</button><button class="ghost" type="button" data-co="form">Continue as a guest</button><p class="tiny">New here, or forgot your password? <a href="/order">Go to the account page</a>. Your order stays in your pot.</p></form></div>`;$('#l-email').focus();
+ $('#lform').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;const b=e.target.querySelector('.go');b.disabled=true;oops('');try{setSes(toSes(await sb('/auth/v1/token?grant_type=password',{email:$('#l-email').value.trim(),password:$('#l-pass').value})));busy=false;coRender()}catch(x){busy=false;b.disabled=false;oops(x.message||NET)}}}
+CO.addEventListener('click',e=>{const k=e.target.closest('[data-co]')?.dataset.co;if(!k)return;
+ if(k==='card'||k==='zelle')pay(k);else if(k==='form'){if(!busy){coRender();$('#co-page').scrollTop=0}}else if(k==='login')login();
+ else if(k==='out'){const t=SES?.access;setSes(null);if(ACCT&&t)sb('/auth/v1/logout',null,t).catch(()=>{});who()}
+ else if(k==='copy'){const b=e.target;navigator.clipboard?.writeText(ZELLE_TO).then(()=>b.textContent='Copied',()=>b.textContent='Hold the number to copy it')}});
+// coming back from Stripe: paid, or gave up
+{const q=location.search;if(/[?&]paid=1/.test(q)){emptied();history.replaceState(null,'',location.pathname+'#thanks')}
+ else if(/[?&]checkout=1/.test(q)||read('snssg-paying'))history.replaceState(null,'',location.pathname+'#checkout')}
+addEventListener('pageshow',e=>{if(e.persisted&&read('snssg-paying')){wait();if(location.hash==='#checkout')coRender()}});
+
 /* About me page: its own address (#about-me), so Back and shared links work */
-const AB=$('#about-page'),WP=[...document.querySelectorAll('.wipe'),AB],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const VIEW={'about-me':$('#about-page'),checkout:$('#co-page'),thanks:$('#co-page')},WIPES=[...document.querySelectorAll('.wipe')];let AB=VIEW['about-me'],WP=[...WIPES,AB];const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let abOn=false,covered=false,ox=innerWidth/2,oy=innerHeight/2,run8=0;
-document.addEventListener('click',e=>{const a=e.target.closest('a[href="#about-me"]');if(a){const b=a.getBoundingClientRect();ox=b.x+b.width/2;oy=b.y+b.height/2}},true);
+document.addEventListener('click',e=>{const a=e.target.closest('a[href="#about-me"],a[href="#checkout"]');if(a){const b=a.getBoundingClientRect();ox=b.x+b.width/2;oy=b.y+b.height/2}},true);
 // a scalloped disc, the same edge as the colour bursts between menu sections
 const disc=(q,turn)=>{const R=q*(Math.hypot(Math.max(ox,innerWidth-ox),Math.max(oy,innerHeight-oy))*1.14),p=[];for(let i=0;i<144;i++){const a=i/144*2*Math.PI,k=R*(.93+.07*Math.abs(Math.sin(a*8)));p.push((ox+k*Math.cos(a+turn)).toFixed(1)+'px '+(oy+k*Math.sin(a+turn)).toFixed(1)+'px')}return'polygon('+p.join(',')+')'};
 const lock=on=>{for(const q of['header','main','footer','#potbtn'])$(q).inert=on};
-function page(first){const on=location.hash==='#about-me';if(on===abOn)return;abOn=on;const me=++run8;lock(on);AB.inert=!on;
+function page(first){const id=location.hash.slice(1),v=VIEW[id],on=!!v;
+ if(on&&v===$('#co-page'))coRender(id);
+ if(on&&abOn&&v!==AB){const o=AB;AB=v;WP=[...WIPES,AB];v.hidden=v.inert=false;covered=true;o.hidden=true;o.inert=true;v.scrollTop=0;return}
+ if(on===abOn)return;if(on){AB=v;WP=[...WIPES,AB]}abOn=on;const me=++run8;lock(on);AB.inert=!on;
  const done=()=>{if(me!==run8)return;covered=on;WP.forEach(e=>{e.getAnimations().forEach(a=>a.cancel());e.style.clipPath='';if(e!==AB||!on)e.hidden=true});document.body.style.overflow=on?'hidden':''};
- if(on){AB.hidden=false;AB.scrollTop=0;pics();$('#ah').focus({preventScroll:true})}else{covered=false;document.body.style.overflow='';window.erupt?.()}
+ if(on){AB.hidden=false;AB.scrollTop=0;if(id==='about-me')pics();AB.querySelector('h1')?.focus({preventScroll:true})}else{covered=false;document.body.style.overflow='';window.erupt?.()}
  if(first===true||still||!AB.animate){done();return}
  const order=on?WP:[...WP].reverse();
  const last=order.map((e,i)=>{const from=getComputedStyle(e).clipPath,mid=!e.hidden&&from.startsWith('polygon');e.getAnimations().forEach(a=>a.cancel());e.hidden=false;
@@ -319,6 +479,7 @@ function page(first){const on=location.hash==='#about-me';if(on===abOn)return;ab
  last.finished.then(done,()=>{});
  if(on){const rise=(q,k,d)=>document.querySelectorAll(q).forEach((e,i)=>e.animate(k,{duration:750,delay:d+i*80,easing:'cubic-bezier(.2,1.25,.35,1)',fill:'backwards'}));
   rise('.me img',[{transform:'translateY(45vh) rotate(-9deg) scale(.8)'},{transform:'none'}],330);
+  rise('.co>*',[{transform:'translateY(50vh)',opacity:0},{transform:'none',opacity:1}],330);
   rise('.me h1,.me p,.me .row',[{transform:'translateY(70px)',opacity:0},{transform:'none',opacity:1}],520)}
 }
 function pics(){if($('#pics').children.length)return;if(!window.FOOD)return setTimeout(pics,300);
@@ -327,7 +488,7 @@ addEventListener('hashchange',()=>page());addEventListener('popstate',()=>page()
 /* jump straight to a section: one colour burst, no scrolling past the others */
 let jump=null;
 function go(id){const from=Math.round(S);document.getElementById(id).scrollIntoView({behavior:'instant',block:'start'});readScroll();const to=Math.round(S);if(to!==from)jump={from,to,t:0}}
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;const id=a.getAttribute('href').slice(1);if(id==='about-me')return;if(a.dataset.dish){const d=D.find(d=>d.n===a.dataset.dish);show(d.w,d.j)}if(!document.getElementById(id))return;e.preventDefault();go(id);try{history[abOn?'pushState':'replaceState'](null,'','#'+id)}catch(_){location.hash=id}page()});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;const id=a.getAttribute('href').slice(1);if(VIEW[id])return;if(a.dataset.dish){const d=D.find(d=>d.n===a.dataset.dish);show(d.w,d.j)}if(!document.getElementById(id))return;e.preventDefault();go(id);try{history[abOn?'pushState':'replaceState'](null,'','#'+id)}catch(_){location.hash=id}page()});
 page(true);
 /* ---------- 3D ---------- */
 const cv=$('#gl'),gl=cv.getContext('webgl2',{antialias:true,powerPreference:'high-performance'});
@@ -671,7 +832,7 @@ function render(){
 }
 
 /* pointer: drag spins, tap picks */
-const free=e=>e.target.closest?.('#potbtn')||!e.target.closest?.('a,button,select,label,fieldset,.order,footer,header,#about-page,#intro');
+const free=e=>e.target.closest?.('#potbtn')||!e.target.closest?.('a,button,select,label,fieldset,.order,footer,header,#about-page,#co-page,.wipe,#intro');
 let dn=null,flick=0;
 addEventListener('pointerdown',e=>{if(free(e))dn={x:e.clientX,y:e.clientY,l:e.clientX,m:0,btn:!!e.target.closest?.('#potbtn')}});
 addEventListener('pointermove',e=>{mx=e.clientX/VW*2-1;my=e.clientY/VH*2-1;if(!dn)return;const q=e.clientX-dn.l;dn.l=e.clientX;dn.m+=abs(q);flick=flick*.6+q*.4;const st=Math.round(S);if(st===0)vort+=q*.008;else if(st<6&&dn.m>8)pull=max(-1,min(1,(e.clientX-dn.x)/unitPx()))});
