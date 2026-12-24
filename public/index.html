@@ -281,6 +281,8 @@ header .logo{display:flex;align-items:center;gap:10px}header .logo img{display:n
 #dlg{border:0;border-radius:28px;padding:26px;width:min(92vw,430px);background:#fff;color:#10265f;font-size:17px}#dlg::backdrop{background:#10265fb0}#dlg h2{font-size:28px;margin-bottom:10px}
 #dlg[open]{animation:iUp .35s cubic-bezier(.2,1.3,.4,1)}#dlg .row{margin-top:20px;flex-wrap:nowrap}#dlg .row>*{flex:1;padding-inline:10px;justify-content:center}
 .ords{display:grid;gap:14px;list-style:none;margin:0;padding:0}.ords>li{border:2px solid #10265f;border-radius:20px;padding:16px 18px}.ords ul{margin:8px 0;padding-left:20px}.ords .ln{padding:0;font-weight:800;font-size:18px}.ords .tiny{margin-top:4px}.ords .go{min-height:48px;padding:10px;margin-top:8px}
+.ml{--ml:44px}.mr{--mr:44px}.chips,.ckr{pointer-events:auto;user-select:none;-webkit-user-select:none}
+@media(max-width:859px){.ml,.mr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--ml,0px),#000 calc(100% - var(--mr,0px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--ml,0px),#000 calc(100% - var(--mr,0px)),transparent)}}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:16px;grid-column:1/-1}.fgrid article{position:relative;background:#fff;border-radius:28px;padding:20px;text-align:center}.fgrid article>i{display:block;width:62%;aspect-ratio:1;margin:0 auto 12px;border-radius:50%;border:5px solid #10265f;background:#10265f center/cover}.fgrid h2{font-size:21px}.fgrid p{font-weight:700;margin:4px 0 14px}.fgrid .go{width:100%;padding:13px 10px}.fgrid .fav{position:absolute;right:12px;top:12px;color:#c3261b}
 .gate{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 24px}.gate .ghost,.gate .go{margin:0;min-height:50px;padding:10px;font-size:16px}
 .ck2{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;margin:-2px 0 12px;min-height:32px}
@@ -390,10 +392,21 @@ async function noteLine(i){const l=lines[i];if(!l)return;const p=ask('Special in
  if(await p){l.note=$('#note1').value.replace(/\s+/g,' ').trim();const same=lines.find(m=>m!==l&&['id','fish','sweet','opt','note'].every(k=>(m[k]||'')===(l[k]||'')));if(same){same.qty=Math.min(50,same.qty+l.qty);lines.splice(lines.indexOf(l),1)}save();drawCart();toast(l.note?'Note saved':'Note removed')}}
 document.addEventListener('click',e=>{const f=e.target.closest('[data-fav]'),n=e.target.closest('[data-note]');if(n)noteLine(+n.dataset.note);
  if(f){readFavs();const id=f.dataset.fav,on=!FAVS.includes(id);if(on)FAVS.push(id);else FAVS=FAVS.filter(x=>x!==id);try{localStorage.setItem('snssg-favs',JSON.stringify(FAVS))}catch(_){}paintFavs();toast(on?'Saved to your favorites':'Removed from your favorites');f.classList.remove('pop');if(on){void f.offsetWidth;f.classList.add('pop')}if(location.hash==='#favorites')acRender('favorites')}});
+// sideways rows (dish names, sides): keep the chosen dish in the middle, fade the edge where there is more, and let a mouse drag them
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function ends(c){const m=c.scrollWidth-c.clientWidth;c.classList.toggle('ml',m>2&&c.scrollLeft>2);c.classList.toggle('mr',m>2&&c.scrollLeft<m-2)}
+function center(c,slide){const b=c.querySelector('[aria-pressed=true]');if(b){const p=c.getBoundingClientRect(),q=b.getBoundingClientRect();c.scrollTo({left:c.scrollLeft+q.x+q.width/2-p.x-p.width/2,behavior:slide&&!calm.matches?'smooth':'instant'})}ends(c)}
+const rows=new ResizeObserver(L=>L.forEach(x=>x.target.matches('.chips')?center(x.target):ends(x.target)));
+function rowOf(c){rows.observe(c);c.addEventListener('scroll',()=>ends(c),{passive:true})}
+document.querySelectorAll('.chips').forEach(rowOf);
+{let g=null,off=false;addEventListener('pointerdown',e=>{off=false;const c=e.pointerType==='mouse'&&e.button===0&&e.target.closest?.('.chips,.ckr');g=c?{c,x:e.clientX,s:c.scrollLeft,m:0}:null},true);
+addEventListener('pointermove',e=>{if(!g)return;if(!e.buttons){g=null;return}const d=e.clientX-g.x;g.m=Math.max(g.m,Math.abs(d));if(g.m>6)g.c.scrollTo({left:g.s-d,behavior:'instant'})},true);
+addEventListener('pointerup',()=>{if(g&&g.m>6&&g.c.scrollWidth>g.c.clientWidth+2)off=true;g=null},true);
+addEventListener('click',e=>{if(off&&e.target.closest?.('.chips,.ckr')){e.preventDefault();e.stopPropagation()}},true)}
 function show(k,j){act[k]=j;const d=D[first[k]+j],e=document.getElementById(W[k].id),i=first[k]+j;
  e.querySelector('.info').innerHTML=`<div class="hd"><h3>${d.n}</h3>${favBtn(d)}</div>${d.s?`<p class="sub">${d.s}</p>`:''}<p class="d">${d.d}</p>${d.f?`<div class="ch"><label>${d.l}<select data-i="${i}" data-c="f" id="f-${d.id}">${d.f.map((f,q)=>`<option value="${q}"${q===d.pick.f?' selected':''}>${f[0]}, ${money(f[1])}</option>`).join('')}</select></label>${d.sw?`<label>Sweetness<select data-i="${i}" data-c="sw" id="sw-${d.id}">${d.sw.map((f,q)=>`<option value="${q}"${q===d.pick.sw?' selected':''}>${f}</option>`).join('')}</select></label>`:''}</div>`:''}${d.o?`<fieldset class="ch"><legend>Sides: 1 included, $2 for each more</legend><div class="ckr">${d.o.map((x,q)=>`<label class="ck"><input type="checkbox" id="o-${q}" data-i="${i}" data-c="o" value="${q}"${d.pick.o.includes(q)?' checked':''}><span>${x}${d.x[x]?' +$'+d.x[x]:''}</span></label>`).join('')}</div></fieldset>`:''}<p class="p" style="margin-bottom:18px"></p>`;
  priceOf(d);place();
- e.querySelectorAll('.chips button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===j);if(i===j){const c=b.parentNode;c.scrollLeft=b.offsetLeft-c.offsetLeft-60}})}
+ e.querySelectorAll('.chips button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===j)});center(e.querySelector('.chips'),true);e.querySelectorAll('.ckr').forEach(rowOf)}
 // phones: keep the arrows beside the dish and the price beside the button
 function place(){if(innerWidth>=860)return;document.querySelectorAll('.dish .in').forEach(q=>{const i=q.querySelector('.info'),w=q.querySelector('.row');q.style.setProperty('--dy',Math.max(140,(92+i.offsetTop)/2)+'px');q.style.setProperty('--sy',(i.offsetTop-46)+'px');q.style.setProperty('--pb',(q.clientHeight-w.offsetTop-w.offsetHeight/2-12)+'px')})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-turn]');if(b)turnDish(+b.dataset.turn)});
@@ -997,7 +1010,7 @@ function render(){
 /* pointer: drag spins, tap picks */
 const free=e=>e.target.closest?.('#potbtn,.ar')||!e.target.closest?.('a,button,select,label,fieldset,.order,footer,header,#about-page,#co-page,#ac-page,dialog,.wipe,#intro');
 let dn=null,flick=0;
-addEventListener('pointerdown',e=>{if(free(e))dn={x:e.clientX,y:e.clientY,l:e.clientX,m:0,btn:!!e.target.closest?.('#potbtn,.ar')}});
+addEventListener('pointerdown',e=>{if(free(e)&&!e.target.closest?.('.chips,.ckr'))dn={x:e.clientX,y:e.clientY,l:e.clientX,m:0,btn:!!e.target.closest?.('#potbtn,.ar')}});
 addEventListener('pointermove',e=>{mx=e.clientX/VW*2-1;my=e.clientY/VH*2-1;if(!dn)return;const q=e.clientX-dn.l;dn.l=e.clientX;dn.m+=abs(q);flick=flick*.6+q*.4;const st=Math.round(S);if(st===0)vort+=q*.008;else if(st<6&&dn.m>8)pull=max(-1,min(1,(e.clientX-dn.x)/unitPx()))});
 const turnTo=q=>{const k=Math.round(S)-1;if(k<0||k>4)return;const n=W[k].d.length;show(k,(act[k]+q+n)%n)};
 const letGo=()=>{if(pull){const far=abs(pull)>.28||(abs(flick)>5&&sign(flick)===sign(pull));if(far)turnTo(pull<0?1:-1)}pull=0;flick=0;dn=null};
