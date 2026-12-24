@@ -419,7 +419,7 @@ dialog[open]::backdrop{animation:fade .25s ease}
 <script>
 (function(){
   var el=document.getElementById("intro"); if(!el) return;
-  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){ el.remove(); return; }
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches||/[?&]checkout=1/.test(location.search)){ el.remove(); return; }
   function done(){ if(el.parentNode) el.parentNode.removeChild(el); }
   el.addEventListener("click",done);
   el.querySelector(".in-top").addEventListener("animationend",function(e){ if(e.animationName==="introTop") done(); });
@@ -445,6 +445,7 @@ dialog[open]::backdrop{animation:fade .25s ease}
       <p>Hi, I'm Brenda, and this is my kitchen. Every soup, chapati and fish dish on this menu is homemade and cooked to order, so it reaches you fresh and hot.</p>
       <p>Add any special requests in the notes when you order. When your payment goes through I get your order right away and will contact you about pickup or delivery.</p>
       <a class="btn menu-go" href="#soups">See the menu</a>
+      <a class="btn alt menu-go" href="/3d">See the food in 3D</a>
     </div>
   </div>
 </section>
@@ -1786,7 +1787,19 @@ fetch("/api/config").then(function(r){ return r.json(); }).then(function(c){
   if(c&&c.enabled) ACCT={url:c.url,key:c.key};
   drawAcct();
   if(ACCT) recoveryFromLink();
-}).catch(function(){});
+}).catch(function(){}).then(function(){
+  // The 3D menu (/3d) sends people here with ?checkout=1 when they press "Check out".
+  if(!/[?&]checkout=1/.test(location.search)) return;
+  try{ history.replaceState(null,"",location.pathname); }catch(e){}
+  if(cart.length) openCheckout();
+});
+// The 3D menu shares this cart. Pick up its changes in another tab or after the Back button.
+function reloadCart(){
+  try{ var a=JSON.parse(localStorage.getItem("snssg-cart")||"[]"); if(Array.isArray(a)) cart=a.filter(function(l){return MENU.some(function(m){return m.id===l.id;});}); }catch(e){}
+  render();
+}
+window.addEventListener("storage",function(e){ if(e.key==="snssg-cart") reloadCart(); });
+window.addEventListener("pageshow",function(e){ if(e.persisted) reloadCart(); });
 </script>
 </body>
 </html>
