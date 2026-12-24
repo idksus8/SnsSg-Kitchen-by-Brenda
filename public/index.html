@@ -15,6 +15,17 @@ if(/(^#|&)(access_token|error|error_code|type)=/.test(location.hash))location.re
 <style>
 :root{color-scheme:light;--ink:#10265f;--bg:#f2b21b;--btn:#10265f;--on:#fff}
 *{box-sizing:border-box;min-width:0}
+/* scroll bar: --rail and --grip follow the section you are in (set in readScroll) and fade between colours */
+@property --rail{syntax:'<color>';inherits:true;initial-value:#f2b21b}
+@property --grip{syntax:'<color>';inherits:true;initial-value:#10265f}
+html{transition:--rail .45s,--grip .45s}
+::-webkit-scrollbar{width:18px;height:12px;background:var(--rail)}
+::-webkit-scrollbar-track{background:var(--rail)}
+::-webkit-scrollbar-thumb{min-height:72px;border:4px solid var(--rail);border-radius:99px;background:radial-gradient(circle at 50% 50%,var(--rail) 0 2px,#0000 2.6px) 50% 50%/10px 16px round padding-box,var(--grip)}
+::-webkit-scrollbar-thumb:hover{border-width:2px}
+::-webkit-scrollbar-corner{background:var(--rail)}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-color:var(--grip) var(--rail)}}
+#about-page,#co-page{--rail:#f2b21b;--grip:#10265f}.order{--rail:#fff;--grip:#10265f}
 body{margin:0;background:#f2b21b;color:#10265f;font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;touch-action:pan-y}
 h1,h2,h3{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.02;margin:0;text-wrap:balance}
 p{margin:0}a{color:inherit}
@@ -208,6 +219,27 @@ header nav a:hover,header nav a[aria-current]{background:var(--ink);color:var(--
 @keyframes fall{to{transform:translateY(112vh) rotate(420deg)}}
 @media(max-width:859px){.co{grid-template-columns:minmax(0,1fr)}.sum{position:static}.mt{display:block;border-top:2px solid #10265f;margin-top:20px;padding-top:10px}.mt .big{color:#10265f;border-color:#10265f}}
 @media(max-width:430px){.two{grid-template-columns:1fr}.pickr.d3{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.pickr.d3 span{padding:11px 4px;font-size:16px}}
+/* drop-downs drawn in the section's own colours; browsers without styled menus keep their normal picker */
+.ch select,.fld select{--mb:var(--btn);--mi:var(--on);cursor:pointer}
+.fld select{--mb:#fff8e6;--mi:#10265f}
+.ch option,.fld option{background:var(--mb);color:var(--mi);font-weight:700}
+@supports (appearance:base-select){
+.ch select,.ch select::picker(select),.fld select,.fld select::picker(select){appearance:base-select}
+.ch select,.fld select{align-items:center;justify-content:space-between;gap:14px;border-radius:16px;transition:border-radius .2s}
+.ch select{display:flex;padding:8px 18px;font-weight:800;width:max-content}
+.fld select{display:flex}
+:is(.ch,.fld) select::picker-icon{content:'';flex:none;width:11px;height:11px;border:solid currentColor;border-width:0 3px 3px 0;border-radius:2px;transform:translateY(-3px) rotate(45deg);transition:transform .25s}
+:is(.ch,.fld) select:open::picker-icon{transform:translateY(3px) rotate(225deg)}
+:is(.ch,.fld) select::picker(select){--rail:var(--mb);--grip:var(--mi);box-sizing:border-box;min-width:anchor-size(width);max-width:min(92vw,440px);max-height:min(330px,60vh);margin:8px 0;padding:8px;border:3px solid var(--mi);border-radius:22px;background:var(--mb);color:var(--mi);box-shadow:0 14px 0 -4px #0003;position-area:block-end span-inline-end;position-try-fallbacks:flip-block;position-try-order:normal;scrollbar-width:thin;scrollbar-color:var(--mi) transparent;opacity:0;transform:translateY(-12px) scale(.96);transform-origin:20px 0;transition:opacity .16s,transform .28s cubic-bezier(.2,1.5,.4,1),overlay .28s allow-discrete,display .28s allow-discrete}
+:is(.ch,.fld) select:open::picker(select){opacity:1;transform:none}
+@starting-style{:is(.ch,.fld) select:open::picker(select){opacity:0;transform:translateY(-12px) scale(.96)}}
+:is(.ch,.fld) option{display:flex;align-items:center;gap:18px;min-height:46px;padding:9px 16px;border-radius:14px;background:none;white-space:normal}
+:is(.ch,.fld) option::checkmark{order:1;margin-left:auto;content:'';width:8px;height:15px;border:solid currentColor;border-width:0 3px 3px 0;border-radius:2px;transform:translateY(-3px) rotate(45deg)}
+:is(.ch,.fld) option:not(:checked)::checkmark{visibility:hidden}
+:is(.ch,.fld) option:is(:hover,:focus-visible){background:color-mix(in srgb,var(--mi) 16%,transparent);outline:0}
+:is(.ch,.fld) option:checked{background:var(--mi);color:var(--mb)}
+:is(.ch,.fld) option:checked:focus-visible{outline:3px solid var(--mb);outline-offset:-6px}
+}
 </style>
 <div id="co-page" hidden role="region" aria-label="Checkout">
   <div class="bar"><b>SnsSg Kitchen</b><a href="#pot">Back to your pot</a></div>
@@ -335,6 +367,7 @@ function readScroll(){
  const n=Math.round(S);
  if(n!==near){near=n;const p=pals[n],r=document.documentElement.style;r.setProperty('--ink',p.fg);r.setProperty('--bg',p.bg);
   document.querySelectorAll('header nav a').forEach((a,i)=>i===n-1?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));}
+ {const f=y>secs[6].offsetTop+secs[6].offsetHeight-vh*.5,r=document.documentElement.style,k=f?1:0;if(readScroll.k!==n+k/2){readScroll.k=n+k/2;r.setProperty('--rail',f?'#10265f':pals[n].bg);r.setProperty('--grip',f?'#f2b21b':pals[n].btn||pals[n].fg)}}
  $('#potbtn').classList.toggle('off',n<1||n>5);$('header').style.visibility=y>secs[6].offsetTop+40?'hidden':'';
 }
 addEventListener('scroll',readScroll,{passive:true});readScroll();
